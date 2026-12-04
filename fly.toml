@@ -1,0 +1,47 @@
+# Global Village (the town forum server) on Fly.io: server/README.md, "On Fly.io". Owner: Forum.
+# One machine only, always on: the data is one SQLite file and a folder of pictures on its disk.
+#
+# Replica note: this is a template for deploying YOUR OWN forum. The app name and the two public URLs
+# were the upstream project's live infrastructure and are left blank here; fill in your own app name
+# and hostnames before running `fly deploy`, and set VITE_FORUM_URL in .env.production to match.
+app = ""
+primary_region = "nrt"
+
+[build]
+  dockerfile = "server/Dockerfile"
+
+[env]
+  PORT = "8791"
+  HOST = "0.0.0.0"
+  FORUM_DATA = "/data"
+  FORUM_PUBLIC_URL = ""
+  FORUM_GAME_URL = ""
+  # Fly's proxy is the only way in and names the caller here (the per-address limit counts by it).
+  FORUM_CLIENT_HEADER = "fly-client-ip"
+
+[mounts]
+  source = "forum_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8791
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 400
+    hard_limit = 500
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

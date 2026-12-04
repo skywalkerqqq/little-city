@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.context/
+.gstack/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.vite/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+server/dist/
+
+# Local environment overrides, so a real key never gets committed.
+.env
+.env.local
+.env.*.local
